@@ -8,6 +8,7 @@ struct RecipeDetailView: View {
     @State private var scale: Double = 1
     @State private var showCook = false
     @State private var showEdit = false
+    @State private var showAddToGrocery = false
 
     private var baseServings: Double { recipe.servings ?? 1 }
 
@@ -41,15 +42,29 @@ struct RecipeDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Button {
-                showCook = true
-            } label: {
-                Text("Cook")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(LetsEatTheme.herb, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .foregroundStyle(.white)
+            HStack(spacing: 12) {
+                Button {
+                    showAddToGrocery = true
+                } label: {
+                    Label("Grocery", systemImage: "cart.badge.plus")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(LetsEatTheme.mist, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .foregroundStyle(LetsEatTheme.herb)
+                }
+                .disabled(recipe.ingredients.filter { !$0.isHeading }.isEmpty)
+
+                Button {
+                    showCook = true
+                } label: {
+                    Text("Cook")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(LetsEatTheme.herb, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .foregroundStyle(.white)
+                }
             }
             .padding()
             .background(.ultraThinMaterial)
@@ -61,6 +76,9 @@ struct RecipeDetailView: View {
             NavigationStack {
                 RecipeEditorView(recipe: recipe)
             }
+        }
+        .sheet(isPresented: $showAddToGrocery) {
+            AddToGrocerySheet(recipe: recipe, scale: scale)
         }
     }
 

@@ -25,7 +25,7 @@ Osta-inspired personal recipe box. Local-first SwiftData, Share Extension import
 | Share Extension | Real target; writes pending import into App Group |
 | Instagram / TikTok scrape | **Stubbed** — falls through to manual/text review |
 | Zip backup + Let’s Eat web export import | Real JSON/zip helpers (Compression / minimal zip) |
-| Grocery / CloudKit sharing | Placeholder screens (post-MVP) |
+| Grocery lists (local checklists + add from recipe) | Real UI; CloudKit sharing deferred |
 
 ## Bundle IDs
 

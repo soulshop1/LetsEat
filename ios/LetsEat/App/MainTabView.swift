@@ -22,7 +22,7 @@ struct MainTabView: View {
                 .tabItem { Label("Add", systemImage: "plus.circle.fill") }
                 .tag(AppTab.add)
 
-            GroceryPlaceholderView()
+            GroceryView()
                 .tabItem { Label("Grocery", systemImage: "cart") }
                 .tag(AppTab.grocery)
 
