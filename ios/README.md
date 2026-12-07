@@ -8,7 +8,7 @@ Osta-inspired personal recipe box. Local-first SwiftData, Share Extension import
 2. Open `ios/LetsEat.xcodeproj`
 3. Select the **LetsEat** scheme → iPhone simulator or device
 4. Update the **Team** signing for both `LetsEat` and `LetsEatShare` targets
-5. App Group `group.com.letseat.app` is declared for Share Extension handoff — enable it on your Team if prompted
+5. App Group `group.com.soulshop.letseat` is declared for Share Extension handoff — enable it on your Team if prompted
 6. Build & Run (`⌘R`)
 
 > This repo was scaffolded on Linux; **compilation requires macOS + Xcode**.
@@ -29,6 +29,6 @@ Osta-inspired personal recipe box. Local-first SwiftData, Share Extension import
 
 ## Bundle IDs
 
-- App: `com.letseat.app`
-- Share Extension: `com.letseat.app.share`
-- App Group: `group.com.letseat.app`
+- App: `com.soulshop.letseat`
+- Share Extension: `com.soulshop.letseat.share`
+- App Group: `group.com.soulshop.letseat`

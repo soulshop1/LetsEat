@@ -1,7 +1,7 @@
 import Foundation
 
 enum AppConstants {
-    static let appGroupID = "group.com.letseat.app"
+    static let appGroupID = "group.com.soulshop.letseat"
     static let pendingImportFilename = "pending-import.json"
     static let exportFormatVersion = 1
     static let appName = "LetsEat"

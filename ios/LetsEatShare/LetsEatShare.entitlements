@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.letseat.app</string>
+		<string>group.com.soulshop.letseat</string>
 	</array>
 </dict>
 </plist>
