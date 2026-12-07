@@ -42,8 +42,8 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("MVP stubs") {
-                    Text("Instagram / TikTok scrape, OCR scan, CloudKit sharing, and live grocery are intentionally stubbed or deferred.")
+                Section("Coming later") {
+                    Text("Instagram / TikTok scrape, OCR scan, and CloudKit grocery sharing are intentionally deferred. Local grocery lists are available now.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

@@ -195,31 +195,86 @@ final class GroceryList {
     var id: UUID
     var name: String
     var createdAt: Date
+    var updatedAt: Date = Date()
     @Relationship(deleteRule: .cascade, inverse: \GroceryItem.list)
     var items: [GroceryItem]
+
+    var uncheckedCount: Int {
+        items.filter { !$0.isChecked }.count
+    }
+
+    var sortedItems: [GroceryItem] {
+        items.sorted { lhs, rhs in
+            if lhs.isChecked != rhs.isChecked { return !lhs.isChecked && rhs.isChecked }
+            if lhs.groupName != rhs.groupName { return lhs.groupName < rhs.groupName }
+            return lhs.position < rhs.position
+        }
+    }
 
     init(name: String = "Grocery") {
         self.id = UUID()
         self.name = name
         self.createdAt = Date()
+        self.updatedAt = Date()
         self.items = []
+    }
+
+    func touch() {
+        updatedAt = Date()
     }
 }
 
 @Model
 final class GroceryItem {
     var id: UUID
+    /// Display / canonical line — mirrors ingredient `rawText` philosophy.
     var name: String
+    var qty: Double?
+    var unit: String?
+    var note: String = ""
     var isChecked: Bool
+    /// Section label: recipe title when added from a recipe, otherwise "Other".
     var groupName: String
     var position: Int
+    var recipeID: UUID?
     var list: GroceryList?
 
-    init(name: String, groupName: String = "Other", position: Int = 0) {
+    var displayLine: String {
+        if let qty {
+            let qtyText = GroceryItem.formatQuantity(qty)
+            if let unit, !unit.isEmpty {
+                return "\(qtyText) \(unit) \(name)"
+            }
+            return "\(qtyText) \(name)"
+        }
+        return name
+    }
+
+    init(
+        name: String,
+        qty: Double? = nil,
+        unit: String? = nil,
+        note: String = "",
+        groupName: String = "Other",
+        position: Int = 0,
+        recipeID: UUID? = nil
+    ) {
         self.id = UUID()
         self.name = name
+        self.qty = qty
+        self.unit = unit
+        self.note = note
         self.isChecked = false
         self.groupName = groupName
         self.position = position
+        self.recipeID = recipeID
+    }
+
+    private static func formatQuantity(_ value: Double) -> String {
+        let rounded = (value * 100).rounded() / 100
+        if abs(rounded - rounded.rounded()) < 0.001 {
+            return String(Int(rounded.rounded()))
+        }
+        return String(format: "%g", rounded)
     }
 }

@@ -10,9 +10,14 @@ struct CookModeView: View {
 
     @State private var stepIndex = 0
     @State private var showIngredients = false
+    @State private var showAddToGrocery = false
 
     private var steps: [Step] {
         recipe.steps.sorted { $0.position < $1.position }
+    }
+
+    private var hasIngredients: Bool {
+        recipe.ingredients.contains { !$0.isHeading }
     }
 
     var body: some View {
@@ -46,12 +51,21 @@ struct CookModeView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        showAddToGrocery = true
+                    } label: {
+                        Image(systemName: "cart.badge.plus")
+                    }
+                    .disabled(!hasIngredients)
+                    .accessibilityLabel("Add to grocery")
+
                     Button {
                         showIngredients = true
                     } label: {
                         Image(systemName: "carrot")
                     }
+                    .accessibilityLabel("Ingredients")
                 }
                 ToolbarItem(placement: .bottomBar) {
                     Button("Cooked today") {
@@ -78,6 +92,9 @@ struct CookModeView: View {
                     }
                 }
                 .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showAddToGrocery) {
+                AddToGrocerySheet(recipe: recipe, scale: scale)
             }
             .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
             .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
