@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Let’s Eat — live UI preview</title>
+<style>
+  :root {
+    --paper: rgb(247, 245, 237);
+    --ink: rgb(36, 41, 36);
+    --mist: rgb(230, 235, 227);
+    --herb: rgb(56, 115, 92);
+    --coral: rgb(219, 107, 82);
+    --secondary: rgb(110, 118, 110);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #2a2a2e, #121214 55%);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 40px;
+  }
+  h1 {
+    color: #f5f5f5;
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 6px;
+    text-align: center;
+  }
+  .note {
+    color: #a1a1a6;
+    text-align: center;
+    font-size: 13px;
+    margin: 0 0 18px;
+    max-width: 420px;
+    line-height: 1.4;
+  }
+  .switches {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .switches button {
+    border: 1px solid #3a3a3c;
+    background: #2c2c2e;
+    color: #eee;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .switches button[aria-pressed="true"] {
+    background: var(--herb);
+    border-color: var(--herb);
+  }
+  .phone {
+    width: min(360px, 92vw);
+    height: min(760px, 78vh);
+    background: var(--paper);
+    border-radius: 40px;
+    border: 10px solid #111;
+    overflow: hidden;
+    position: relative;
+    display: none;
+    flex-direction: column;
+  }
+  .phone.active { display: flex; }
+  .status {
+    height: 44px;
+    padding: 14px 22px 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .nav {
+    padding: 4px 16px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-title {
+    font-family: "Iowan Old Style", Palatino, serif;
+    font-size: 28px;
+    font-weight: 600;
+  }
+  .nav-inline {
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    flex: 1;
+  }
+  .scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 0 14px 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .header-sub h2 {
+    margin: 4px 0 0;
+    font-family: "Iowan Old Style", Palatino, serif;
+    font-size: 20px;
+  }
+  .header-sub p {
+    margin: 4px 0 0;
+    color: var(--secondary);
+    font-size: 13px;
+  }
+  .section-label {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 14px 0 10px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .folder {
+    border-radius: 20px;
+    height: 88px;
+    background: linear-gradient(145deg, #3a7a61, #2a5a48);
+    color: white;
+    padding: 12px;
+    display: flex;
+    align-items: flex-end;
+    font-family: "Iowan Old Style", Palatino, serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .folder-meta { font-size: 11px; color: var(--secondary); margin-top: 6px; }
+  .card-media {
+    height: 110px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--mist), var(--paper));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: rgba(56, 115, 92, 0.55);
+    font-size: 28px;
+  }
+  .heart { position: absolute; top: 8px; right: 8px; color: var(--coral); font-size: 14px; }
+  .card-title { font-size: 13px; font-weight: 600; margin-top: 7px; line-height: 1.25; }
+  .card-sub { font-size: 11px; color: var(--secondary); margin-top: 2px; }
+  .tabs {
+    height: 72px;
+    border-top: 0.5px solid rgba(0,0,0,0.12);
+    background: rgba(247,245,237,0.92);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px 14px;
+    font-size: 10px;
+    text-align: center;
+    color: var(--secondary);
+  }
+  .tabs .active { color: var(--herb); font-weight: 600; }
+  .tabs .icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  .banner {
+    background: rgba(255,255,255,0.8);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0 8px;
+  }
+  .banner .meta { flex: 1; min-width: 0; }
+  .banner .meta strong { display: block; font-size: 13px; }
+  .banner .meta span {
+    font-size: 11px; color: var(--secondary); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; display: block;
+  }
+  .btn-herb, .cook-cta {
+    background: var(--herb);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cook-cta {
+    width: 100%;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 16px;
+  }
+  .hero {
+    height: 180px;
+    border-radius: 24px;
+    background: var(--mist);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(56,115,92,0.6);
+    font-size: 48px;
+    margin-bottom: 14px;
+  }
+  .title-serif {
+    font-family: "Iowan Old Style", Palatino, serif;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    line-height: 1.15;
+  }
+  .desc { color: var(--secondary); font-size: 14px; margin: 0 0 10px; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--secondary); margin-bottom: 14px; }
+  .ing { font-size: 14px; margin: 6px 0; }
+  .step-num { color: var(--herb); font-weight: 700; width: 22px; display: inline-block; }
+  .cook-bar {
+    padding: 12px 14px 18px;
+    background: rgba(247,245,237,0.85);
+  }
+  .toolbar-icons { display: flex; gap: 14px; color: var(--coral); font-size: 14px; align-items: center; }
+  .cook-step-label { color: var(--herb); font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+  .cook-step-body {
+    font-family: "Iowan Old Style", Palatino, serif;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .dots {
+    display: flex; gap: 6px; justify-content: center; margin-top: auto; padding: 20px;
+  }
+  .dots span {
+    width: 7px; height: 7px; border-radius: 50%; background: rgba(0,0,0,0.18);
+  }
+  .dots .on { background: var(--herb); }
+  .bottom-bar {
+    display: flex; justify-content: flex-end; padding: 10px 16px 18px;
+    border-top: 0.5px solid rgba(0,0,0,0.1); font-size: 15px;
+  }
+  .link { color: var(--herb); font-weight: 500; cursor: pointer; background: none; border: none; font: inherit; }
+  .toast {
+    position: absolute; left: 16px; right: 16px; bottom: 90px;
+    background: var(--ink); color: white; padding: 10px 12px; border-radius: 12px;
+    font-size: 13px; display: none; z-index: 5;
+  }
+</style>
+</head>
+<body>
+  <h1>Let’s Eat</h1>
+  <p class="note">Interactive layout preview of the SwiftUI MVP. Tap screens below. Real iOS still needs Xcode on a Mac.</p>
+  <div class="switches" role="tablist">
+    <button type="button" aria-pressed="true" data-screen="box">Box</button>
+    <button type="button" aria-pressed="false" data-screen="detail">Recipe</button>
+    <button type="button" aria-pressed="false" data-screen="cook">Cook</button>
+  </div>
+
+  <div class="phone active" id="box" role="tabpanel">
+    <div class="toast" id="toast"></div>
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">
+      <div class="nav-title">Let’s Eat</div>
+      <button class="link" type="button" id="new-folder" style="font-size:18px">📁+</button>
+    </div>
+    <div class="scroll">
+      <div class="header-sub">
+        <h2>Your recipe box</h2>
+        <p>Save from anywhere. Cook without clutter.</p>
+      </div>
+      <div class="banner" id="paste-banner">
+        <div class="meta">
+          <strong>Link ready to import</strong>
+          <span>https://example.com/lemon-pasta</span>
+        </div>
+        <button class="btn-herb" type="button" id="paste-btn">Paste</button>
+      </div>
+      <div class="section-label">Folders</div>
+      <div class="grid">
+        <button type="button" class="link" style="text-align:left;padding:0" data-goto="detail">
+          <div class="folder">Weeknight</div>
+          <div class="folder-meta">1 recipe</div>
+        </button>
+        <div>
+          <div class="folder">Baking</div>
+          <div class="folder-meta">1 recipe</div>
+        </div>
+      </div>
+      <div class="section-label">Recently saved</div>
+      <div class="grid">
+        <button type="button" class="link" style="text-align:left;padding:0" data-goto="detail">
+          <div class="card-media">🍴<span class="heart">♥</span></div>
+          <div class="card-title">Lemon Garlic Pasta</div>
+          <div class="card-sub">25 min</div>
+        </button>
+        <div>
+          <div class="card-media">🍴</div>
+          <div class="card-title">Blueberry Muffins</div>
+          <div class="card-sub">37 min</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="active"><span class="icon">▣</span>Box</div>
+      <div><span class="icon">⌕</span>Search</div>
+      <div><span class="icon">＋</span>Add</div>
+      <div><span class="icon">🛒</span>Grocery</div>
+      <div><span class="icon">☺</span>You</div>
+    </div>
+  </div>
+
+  <div class="phone" id="detail" role="tabpanel">
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">
+      <button class="link" type="button" data-goto="box">‹ Box</button>
+      <div class="nav-inline">Lemon Garlic Pasta</div>
+      <div class="toolbar-icons"><span>♥</span><span style="color:var(--herb)">Edit</span></div>
+    </div>
+    <div class="scroll">
+      <div class="hero">🍴</div>
+      <h2 class="title-serif">Lemon Garlic Pasta</h2>
+      <p class="desc">Bright weeknight pasta with lemon, garlic, and parsley.</p>
+      <div class="chips"><span>⏱ 25 min</span><span>👥 2 servings</span><span>🔗 Sample</span></div>
+      <div class="section-label">Ingredients</div>
+      <div class="ing">8 oz spaghetti</div>
+      <div class="ing">3 cloves garlic, sliced</div>
+      <div class="ing">1 lemon, zest + juice</div>
+      <div class="ing">2 tbsp olive oil</div>
+      <div class="section-label">Steps</div>
+      <div class="ing"><span class="step-num">1</span>Boil pasta in salted water until al dente.</div>
+      <div class="ing"><span class="step-num">2</span>Warm olive oil and gently cook garlic.</div>
+      <div class="ing"><span class="step-num">3</span>Toss with lemon and pasta water.</div>
+    </div>
+    <div class="cook-bar"><button class="cook-cta" type="button" data-goto="cook">Cook</button></div>
+  </div>
+
+  <div class="phone" id="cook" role="tabpanel">
+    <div class="status"><span>9:41</span><span>●●●</span></div>
+    <div class="nav">
+      <button class="link" type="button" data-goto="detail">Close</button>
+      <div class="nav-inline">Lemon Garlic Pasta</div>
+      <div style="color:var(--herb)">🥕</div>
+    </div>
+    <div class="scroll" style="display:flex;flex-direction:column;padding:24px 22px;">
+      <div class="cook-step-label" id="step-label">Step 2 of 3</div>
+      <div class="cook-step-body" id="step-body">Warm olive oil and gently cook garlic until fragrant.</div>
+      <div class="dots" id="dots"><span></span><span class="on"></span><span></span></div>
+    </div>
+    <div class="bottom-bar">
+      <button class="link" type="button" id="next-step">Next step</button>
+    </div>
+  </div>
+
+<script>
+  const steps = [
+    "Boil pasta in salted water until al dente. Reserve ½ cup pasta water.",
+    "Warm olive oil and gently cook garlic until fragrant.",
+    "Toss pasta with garlic oil, lemon, and a splash of pasta water. Season."
+  ];
+  let stepIndex = 1;
+
+  function showScreen(id) {
+    document.querySelectorAll(".phone").forEach((el) => el.classList.toggle("active", el.id === id));
+    document.querySelectorAll(".switches button").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.screen === id));
+    });
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = "none"; }, 1600);
+  }
+
+  function renderStep() {
+    document.getElementById("step-label").textContent = `Step ${stepIndex + 1} of ${steps.length}`;
+    document.getElementById("step-body").textContent = steps[stepIndex];
+    document.querySelectorAll("#dots span").forEach((dot, i) => {
+      dot.classList.toggle("on", i === stepIndex);
+    });
+  }
+
+  document.querySelectorAll(".switches button").forEach((btn) => {
+    btn.addEventListener("click", () => showScreen(btn.dataset.screen));
+  });
+  document.querySelectorAll("[data-goto]").forEach((el) => {
+    el.addEventListener("click", () => showScreen(el.dataset.goto));
+  });
+  document.getElementById("paste-btn").addEventListener("click", () => {
+    document.getElementById("paste-banner").style.display = "none";
+    toast("Opened import review (stub)");
+    showScreen("detail");
+  });
+  document.getElementById("new-folder").addEventListener("click", () => toast("New folder (stub)"));
+  document.getElementById("next-step").addEventListener("click", () => {
+    stepIndex = (stepIndex + 1) % steps.length;
+    renderStep();
+  });
+  renderStep();
+</script>
+</body>
+</html>
