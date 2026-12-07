@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Set up — Let's Eat!</title>
+	<title>Set up — LetsEat</title>
 </svelte:head>
 
 <div class="mx-auto max-w-sm py-16">

@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.recipe.title} — Let's Eat!</title>
+	<title>{data.recipe.title} — LetsEat</title>
 </svelte:head>
 
 <article>

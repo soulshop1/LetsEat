@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-	<title>Edit: {data.recipe.title} — Let's Eat!</title>
+	<title>Edit: {data.recipe.title} — LetsEat</title>
 </svelte:head>
 
 <h1 class="mb-4 text-lg font-semibold">Edit recipe</h1>

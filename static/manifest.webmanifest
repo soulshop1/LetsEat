@@ -1,7 +1,7 @@
 {
-	"name": "Let's Eat!",
-	"short_name": "Let's Eat!",
-	"description": "Your self-hosted recipe library",
+	"name": "LetsEat",
+	"short_name": "LetsEat",
+	"description": "Personal recipe library",
 	"start_url": "/",
 	"display": "standalone",
 	"background_color": "#fafaf9",

@@ -1,6 +1,6 @@
-# Let’s Eat — Native iOS (SwiftUI)
+# LetsEat — iOS app (SwiftUI)
 
-Osta-inspired personal recipe box. Local-first SwiftData, Share Extension imports, cook mode, zip backup.
+Osta-inspired personal recipe box. Local-first SwiftData, Share Extension imports, cook mode, zip backup. The name on the home screen is LetsEat.
 
 ## Open in Xcode
 
@@ -24,7 +24,7 @@ Osta-inspired personal recipe box. Local-first SwiftData, Share Extension import
 | Import sheet (URL / text / manual) + review-before-save | Real flow; HTML extract is best-effort JSON-LD |
 | Share Extension | Real target; writes pending import into App Group |
 | Instagram / TikTok scrape | **Stubbed** — falls through to manual/text review |
-| Zip backup + Let’s Eat web export import | Real JSON/zip helpers (Compression / minimal zip) |
+| Zip backup + LetsEat web export import | Real JSON/zip helpers (Compression / minimal zip) |
 | Grocery / CloudKit sharing | Placeholder screens (post-MVP) |
 
 ## Bundle IDs

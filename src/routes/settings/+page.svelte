@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Settings — Let's Eat!</title>
+	<title>Settings — LetsEat</title>
 </svelte:head>
 
 <h1 class="mb-6 text-lg font-semibold">Settings</h1>

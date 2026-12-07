@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Import — Let's Eat!</title>
+	<title>Import — LetsEat</title>
 </svelte:head>
 
 {#if form?.extracted}

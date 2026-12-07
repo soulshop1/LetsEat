@@ -65,7 +65,7 @@ export async function fetchPage(url: URL): Promise<{ finalUrl: string; html: str
 	const res = await fetch(url, {
 		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
 		headers: {
-			'user-agent': 'Mozilla/5.0 (compatible; LetsEat/1.0; +self-hosted recipe manager)',
+			'user-agent': 'Mozilla/5.0 (compatible; LetsEat/1.0)',
 			accept: 'text/html,application/xhtml+xml'
 		}
 	});
