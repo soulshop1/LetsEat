@@ -52,6 +52,7 @@ struct RecipeEditorView: View {
                     .frame(minHeight: 80)
             }
         }
+        .letsEatListScreen()
         .navigationTitle("Edit recipe")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

@@ -9,6 +9,8 @@ struct GroceryPlaceholderView: View {
             } description: {
                 Text("Consolidate ingredients from recipes and share lists with your household — coming after MVP.")
             }
+            .foregroundStyle(LetsEatTheme.heading, LetsEatTheme.muted)
+            .letsEatScreen()
             .navigationTitle("Grocery")
         }
     }

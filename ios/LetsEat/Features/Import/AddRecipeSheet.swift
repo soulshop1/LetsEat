@@ -13,6 +13,7 @@ struct AddRecipeSheet: View {
             Section {
                 Text("Add a recipe")
                     .font(LetsEatTheme.headlineFont)
+                    .foregroundStyle(LetsEatTheme.heading)
                     .listRowBackground(Color.clear)
             }
 
@@ -55,7 +56,7 @@ struct AddRecipeSheet: View {
             Section {
                 Text("Instagram / TikTok auto-extract is stubbed in MVP. Share a link into the extension, then paste the caption into the review screen.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LetsEatTheme.muted)
             }
 
             if let errorMessage {
@@ -65,6 +66,7 @@ struct AddRecipeSheet: View {
                 }
             }
         }
+        .letsEatListScreen()
         .navigationTitle("Add")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

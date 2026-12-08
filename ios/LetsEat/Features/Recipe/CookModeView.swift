@@ -20,13 +20,14 @@ struct CookModeView: View {
             VStack(spacing: 0) {
                 if steps.isEmpty {
                     ContentUnavailableView("No steps", systemImage: "list.number", description: Text("Add steps to this recipe to use cook mode."))
+                        .foregroundStyle(LetsEatTheme.heading, LetsEatTheme.muted)
                 } else {
                     TabView(selection: $stepIndex) {
                         ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
                             VStack(alignment: .leading, spacing: 20) {
                                 Text("Step \(index + 1) of \(steps.count)")
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(LetsEatTheme.herb)
+                                    .foregroundStyle(LetsEatTheme.heading)
                                 Text(step.body)
                                     .font(LetsEatTheme.cookStepFont)
                                     .foregroundStyle(LetsEatTheme.ink)
@@ -37,9 +38,10 @@ struct CookModeView: View {
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .always))
+                    .tint(LetsEatTheme.primary)
                 }
             }
-            .background(LetsEatTheme.paper.ignoresSafeArea())
+            .letsEatScreen()
             .navigationTitle(recipe.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -53,14 +55,17 @@ struct CookModeView: View {
                         Image(systemName: "carrot")
                     }
                 }
-                ToolbarItem(placement: .bottomBar) {
-                    Button("Cooked today") {
-                        recipe.cookLog.append(CookLogEntry())
-                        recipe.updatedAt = Date()
-                        try? modelContext.save()
-                        dismiss()
-                    }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button("Cooked today") {
+                    recipe.cookLog.append(CookLogEntry())
+                    recipe.updatedAt = Date()
+                    try? modelContext.save()
+                    dismiss()
                 }
+                .buttonStyle(LetsEatSecondaryButtonStyle())
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
             }
             .sheet(isPresented: $showIngredients) {
                 NavigationStack {
@@ -68,8 +73,11 @@ struct CookModeView: View {
                         ForEach(recipe.ingredients.sorted(by: { $0.position < $1.position })) { line in
                             Text(line.isHeading ? line.rawText : ServingScaler.display(line: line, scale: scale))
                                 .font(line.isHeading ? .headline : .body)
+                                .foregroundStyle(line.isHeading ? LetsEatTheme.heading : LetsEatTheme.ink)
+                                .listRowBackground(LetsEatTheme.card)
                         }
                     }
+                    .letsEatListScreen()
                     .navigationTitle("Ingredients")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {

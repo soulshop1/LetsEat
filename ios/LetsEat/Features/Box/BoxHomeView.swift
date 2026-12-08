@@ -27,7 +27,8 @@ struct BoxHomeView: View {
                 }
                 .padding()
             }
-            .background(LetsEatTheme.paper.ignoresSafeArea())
+            .scrollClipDisabled()
+            .letsEatScreen()
             .navigationTitle(AppConstants.appName)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -59,10 +60,10 @@ struct BoxHomeView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Your recipe box")
                 .font(LetsEatTheme.headlineFont)
-                .foregroundStyle(LetsEatTheme.ink)
+                .foregroundStyle(LetsEatTheme.heading)
             Text("Save from anywhere. Cook without clutter.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LetsEatTheme.muted)
         }
     }
 
@@ -71,31 +72,32 @@ struct BoxHomeView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Link ready to import")
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(LetsEatTheme.ink)
                 Text(url.absoluteString)
                     .font(.caption)
                     .lineLimit(1)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LetsEatTheme.muted)
             }
             Spacer()
             Button("Paste") {
                 Task { await importClipboard(url) }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(LetsEatTheme.herb)
+            .buttonStyle(LetsEatPrimaryButtonStyle(prominent: false))
         }
-        .padding()
-        .background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(16)
+        .letsEatCard(radius: 24)
     }
 
     private var foldersSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Folders")
                 .font(.headline)
+                .foregroundStyle(LetsEatTheme.heading)
 
             if folders.isEmpty {
                 Text("Create a folder to organize weeknight dinners, baking, and more.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LetsEatTheme.muted)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                     ForEach(folders) { folder in
@@ -115,6 +117,7 @@ struct BoxHomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Recently saved")
                 .font(.headline)
+                .foregroundStyle(LetsEatTheme.heading)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                 ForEach(recipes.prefix(8)) { recipe in
@@ -186,7 +189,8 @@ struct FolderDetailView: View {
             }
             .padding()
         }
-        .background(LetsEatTheme.paper.ignoresSafeArea())
+        .scrollClipDisabled()
+        .letsEatScreen()
         .navigationTitle(folder.name)
     }
 }
