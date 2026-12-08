@@ -27,19 +27,27 @@ struct SearchView: View {
         NavigationStack {
             List {
                 Toggle("Favorites only", isOn: $favoritesOnly)
+                    .foregroundStyle(LetsEatTheme.ink)
+                    .listRowBackground(LetsEatTheme.card)
                 ForEach(filtered) { recipe in
                     NavigationLink {
                         RecipeDetailView(recipe: recipe)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(recipe.title).font(.headline)
+                            Text(recipe.title)
+                                .font(.headline)
+                                .foregroundStyle(LetsEatTheme.ink)
                             if let minutes = recipe.totalMinutes {
-                                Text("\(minutes) min").font(.caption).foregroundStyle(.secondary)
+                                Text("\(minutes) min")
+                                    .font(.caption)
+                                    .foregroundStyle(LetsEatTheme.muted)
                             }
                         }
                     }
+                    .listRowBackground(LetsEatTheme.card)
                 }
             }
+            .letsEatListScreen()
             .navigationTitle("Search")
             .searchable(text: $query, prompt: "Ingredients, titles, notes")
         }

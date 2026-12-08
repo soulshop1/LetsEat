@@ -3,6 +3,10 @@ import SwiftData
 
 @main
 struct LetsEatApp: App {
+    init() {
+        LetsEatTheme.installNavigationAppearance()
+    }
+
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Recipe.self,

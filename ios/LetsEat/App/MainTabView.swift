@@ -11,35 +11,84 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $tab) {
             BoxHomeView()
-                .tabItem { Label("Box", systemImage: "square.stack.fill") }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.box)
 
             SearchView()
-                .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.search)
 
-            Color.clear
-                .tabItem { Label("Add", systemImage: "plus.circle.fill") }
-                .tag(AppTab.add)
-
             GroceryPlaceholderView()
-                .tabItem { Label("Grocery", systemImage: "cart") }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.grocery)
 
             SettingsView()
-                .tabItem { Label("You", systemImage: "person.crop.circle") }
+                .toolbar(.hidden, for: .tabBar)
                 .tag(AppTab.you)
         }
-        .onChange(of: tab) { _, newValue in
-            if newValue == .add {
-                showAddSheet = true
-                tab = .box
-            }
+        .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 8) {
+            PillTabBar(selection: tab, onSelect: { next in
+                if next == .add {
+                    tab = .box
+                    showAddSheet = true
+                } else {
+                    tab = next
+                }
+            })
+            .padding(.horizontal, 28)
+            .padding(.bottom, 4)
         }
         .sheet(isPresented: $showAddSheet) {
             NavigationStack {
                 AddRecipeSheet()
             }
         }
+    }
+}
+
+private struct PillTabBar: View {
+    let selection: AppTab
+    let onSelect: (AppTab) -> Void
+
+    private let items: [(AppTab, String, String)] = [
+        (.box, "Box", "square.stack.fill"),
+        (.search, "Search", "magnifyingglass"),
+        (.add, "Add", "plus"),
+        (.grocery, "Grocery", "cart"),
+        (.you, "You", "person.fill")
+    ]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(items, id: \.0) { item in
+                let isSelected = selection == item.0 && item.0 != .add
+                Button {
+                    onSelect(item.0)
+                } label: {
+                    Image(systemName: item.2)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(isSelected ? Color.white : LetsEatTheme.muted)
+                        .frame(width: 44, height: 44)
+                        .background {
+                            if isSelected {
+                                Circle().fill(LetsEatTheme.primary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.1)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(LetsEatTheme.card, in: Capsule())
+        .shadow(color: LetsEatTheme.shadow, radius: 18, y: 8)
+        .frame(maxWidth: 460)
+        .frame(maxWidth: .infinity)
+        .animation(.spring(response: 0.28, dampingFraction: 0.78), value: selection)
     }
 }

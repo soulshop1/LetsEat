@@ -18,7 +18,7 @@ struct SettingsView: View {
                     LabeledContent("Storage", value: "SwiftData · on device")
                     Text("Inspired by apps like Osta — original branding and UI.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LetsEatTheme.muted)
                 }
 
                 Section("Backup") {
@@ -45,9 +45,10 @@ struct SettingsView: View {
                 Section("MVP stubs") {
                     Text("Instagram / TikTok scrape, OCR scan, CloudKit sharing, and live grocery are intentionally stubbed or deferred.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LetsEatTheme.muted)
                 }
             }
+            .letsEatListScreen()
             .navigationTitle("You")
             .fileExporter(
                 isPresented: $showExporter,

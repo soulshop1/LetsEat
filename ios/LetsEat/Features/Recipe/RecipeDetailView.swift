@@ -25,7 +25,8 @@ struct RecipeDetailView: View {
             }
             .padding()
         }
-        .background(LetsEatTheme.paper.ignoresSafeArea())
+        .scrollClipDisabled()
+        .letsEatScreen()
         .navigationTitle(recipe.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -35,24 +36,18 @@ struct RecipeDetailView: View {
                     recipe.updatedAt = Date()
                 } label: {
                     Image(systemName: recipe.isFavorite ? "heart.fill" : "heart")
-                        .foregroundStyle(LetsEatTheme.coral)
+                        .foregroundStyle(recipe.isFavorite ? LetsEatTheme.primary : LetsEatTheme.muted)
                 }
                 Button("Edit") { showEdit = true }
             }
         }
         .safeAreaInset(edge: .bottom) {
-            Button {
+            Button("Cook") {
                 showCook = true
-            } label: {
-                Text("Cook")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(LetsEatTheme.herb, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .foregroundStyle(.white)
             }
-            .padding()
-            .background(.ultraThinMaterial)
+            .buttonStyle(LetsEatPrimaryButtonStyle())
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
         }
         .fullScreenCover(isPresented: $showCook) {
             CookModeView(recipe: recipe, scale: scale)
@@ -65,31 +60,33 @@ struct RecipeDetailView: View {
     }
 
     private var hero: some View {
-        RoundedRectangle(cornerRadius: 24, style: .continuous)
-            .fill(LetsEatTheme.mist)
+        RoundedRectangle(cornerRadius: 28, style: .continuous)
+            .fill(LetsEatTheme.secondaryFill)
             .frame(height: 220)
             .overlay {
                 if let data = recipe.coverPhoto?.imageData, let uiImage = UIImage(data: data) {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 } else {
                     Image(systemName: "fork.knife.circle")
                         .font(.system(size: 56, weight: .ultraLight))
-                        .foregroundStyle(LetsEatTheme.herb.opacity(0.6))
+                        .foregroundStyle(LetsEatTheme.primary.opacity(0.6))
                 }
             }
-            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .shadow(color: LetsEatTheme.shadow, radius: 16, y: 8)
     }
 
     private var meta: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(recipe.title)
                 .font(LetsEatTheme.titleFont)
+                .foregroundStyle(LetsEatTheme.heading)
             if !recipe.recipeDescription.isEmpty {
                 Text(recipe.recipeDescription)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LetsEatTheme.muted)
             }
             HStack(spacing: 12) {
                 if let total = recipe.totalMinutes {
@@ -103,7 +100,7 @@ struct RecipeDetailView: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LetsEatTheme.muted)
         }
     }
 
@@ -111,12 +108,15 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Servings")
                 .font(.headline)
+                .foregroundStyle(LetsEatTheme.heading)
             Stepper(
                 value: $scale,
                 in: 0.5...4,
                 step: 0.5
             ) {
                 Text("\(format(baseServings * scale)) \(recipe.servingsUnit)")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(LetsEatTheme.ink)
             }
         }
     }
@@ -125,14 +125,17 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Ingredients")
                 .font(.headline)
+                .foregroundStyle(LetsEatTheme.heading)
             ForEach(recipe.ingredients.sorted(by: { $0.position < $1.position })) { line in
                 if line.isHeading {
                     Text(line.rawText)
                         .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(LetsEatTheme.ink)
                         .padding(.top, 6)
                 } else {
                     Text(ServingScaler.display(line: line, scale: scale))
                         .font(LetsEatTheme.bodyFont)
+                        .foregroundStyle(LetsEatTheme.ink)
                 }
             }
         }
@@ -142,13 +145,15 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Steps")
                 .font(.headline)
+                .foregroundStyle(LetsEatTheme.heading)
             ForEach(Array(recipe.steps.sorted(by: { $0.position < $1.position }).enumerated()), id: \.element.id) { index, step in
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(index + 1)")
                         .font(.headline)
-                        .foregroundStyle(LetsEatTheme.herb)
+                        .foregroundStyle(LetsEatTheme.primary)
                         .frame(width: 28)
                     Text(step.body)
+                        .foregroundStyle(LetsEatTheme.ink)
                 }
             }
         }
@@ -158,8 +163,9 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Notes")
                 .font(.headline)
+                .foregroundStyle(LetsEatTheme.heading)
             Text(recipe.notes)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LetsEatTheme.muted)
         }
     }
 

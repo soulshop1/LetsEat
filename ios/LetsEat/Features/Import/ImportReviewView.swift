@@ -79,6 +79,7 @@ struct ImportReviewView: View {
                 }
             }
         }
+        .letsEatListScreen()
         .navigationTitle("Review import")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

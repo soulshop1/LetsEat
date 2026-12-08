@@ -5,7 +5,13 @@ import UniformTypeIdentifiers
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        // Same sky as LetsEatTheme. The extension has no screen of its own; this only
+        // covers the brief moment before the share sheet closes.
+        view.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.059, green: 0.090, blue: 0.157, alpha: 1)
+                : UIColor(red: 0.878, green: 0.937, blue: 0.992, alpha: 1)
+        }
         Task { await processShare() }
     }
 
