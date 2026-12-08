@@ -1,4 +1,6 @@
-# Let's Eat! — Product Specification
+# LetsEat — product specification (web library)
+
+> The product name is **LetsEat**: an iOS app inspired by Osta. This document is the spec for the earlier self-hosted web library that is still in the repository. It describes that website, and the iOS screens live in [`ios/`](./ios/). See [README.md](./README.md).
 
 A simple, self-hosted recipe manager inspired by Recipe Keeper's clean, approachable
 experience — deliberately smaller in scope, built for one person, running on a home
@@ -13,7 +15,7 @@ interview did not settle are listed in §14 with the default I have assumed.
 
 ## 1. Product vision
 
-Let's Eat! is a single-user, self-hosted recipe library. It does one thing well: capture
+LetsEat is a single-user, self-hosted recipe library. It does one thing well: capture
 recipes from anywhere (typed in, pasted from a website URL, migrated from Recipe
 Keeper — later, photographed or pulled from Instagram/YouTube), then make them fast to
 find and pleasant to cook from on a phone in the kitchen.
@@ -98,7 +100,7 @@ Guiding principles:
 
 ## 5. Key user journeys
 
-1. **Save a recipe from the web (phone):** open Let's Eat! → "+" → "From URL" → paste link
+1. **Save a recipe from the web (phone):** open LetsEat → "+" → "From URL" → paste link
    → importer fetches and parses → review screen shows extracted fields with photo →
    fix anything → Save → recipe detail. Target: under 30 seconds for a well-marked-up
    site.
@@ -347,7 +349,7 @@ Resolved by owner (interview round 3, 2026-08-06):
 
 | Question | Decision |
 |---|---|
-| App name | **"Let's Eat!"** (slug `lets-eat`) |
+| App name | **LetsEat** (the 2026-08-06 interview wrote "Let's Eat!"; slug stays `lets-eat`) |
 | Nutrition info | **Excluded permanently** — no nutrition anywhere |
 | Offline access | **Shell-only in v1**; offline recipe cache in v1.2 |
 | Units | **Scale only, no conversion** — quantities stay in the recipe's units |

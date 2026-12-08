@@ -41,7 +41,7 @@ final class ShareViewController: UIViewController {
             draft = ImportDraft.fromURL(url)
             let host = url.host?.lowercased() ?? ""
             if host.contains("instagram.com") || host.contains("tiktok.com") {
-                draft.warning = "Social auto-extract is stubbed. Paste the caption into ingredients/steps after opening Let’s Eat."
+                draft.warning = "Social auto-extract is stubbed. Paste the caption into ingredients/steps after opening LetsEat."
             }
         } else if let text {
             draft = ImportDraft.fromPlainText(text)

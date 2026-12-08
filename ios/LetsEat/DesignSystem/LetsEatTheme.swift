@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Original Let’s Eat visual tokens — not an Osta clone.
+/// LetsEat visual tokens. Osta is the inspiration; colors, type, and branding are LetsEat's own.
 enum LetsEatTheme {
     static let accent = Color("AccentColor")
     static let paper = Color(red: 0.97, green: 0.96, blue: 0.93)

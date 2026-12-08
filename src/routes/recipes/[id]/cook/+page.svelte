@@ -44,7 +44,7 @@
 </script>
 
 <svelte:head>
-	<title>Cooking: {data.recipe.title} — Let's Eat!</title>
+	<title>Cooking: {data.recipe.title} — LetsEat</title>
 </svelte:head>
 
 <svelte:window onkeydown={onKey} />

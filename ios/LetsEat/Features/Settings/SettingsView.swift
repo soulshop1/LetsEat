@@ -13,7 +13,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Let’s Eat") {
+                Section("LetsEat") {
                     LabeledContent("Product", value: "Personal recipe box")
                     LabeledContent("Storage", value: "SwiftData · on device")
                     Text("Inspired by apps like Osta — original branding and UI.")
@@ -31,7 +31,7 @@ struct SettingsView: View {
                     Button {
                         showImporter = true
                     } label: {
-                        Label("Import Let’s Eat zip", systemImage: "square.and.arrow.down")
+                        Label("Import LetsEat zip", systemImage: "square.and.arrow.down")
                     }
                 }
 

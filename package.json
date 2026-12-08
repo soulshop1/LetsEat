@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
-	"description": "Let's Eat! — a simple, self-hosted recipe manager",
+	"description": "LetsEat — the earlier web recipe library. The iOS app is the main product.",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",

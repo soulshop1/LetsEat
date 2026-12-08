@@ -26,7 +26,7 @@
 </script>
 
 <svelte:head>
-	<title>Let's Eat!</title>
+	<title>LetsEat</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6 md:flex-row">
