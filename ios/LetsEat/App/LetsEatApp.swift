@@ -41,6 +41,7 @@ struct LetsEatApp: App {
         WindowGroup {
             RootView()
                 .tint(LetsEatTheme.accent)
+                .preferredColorScheme(.light)
         }
         .modelContainer(sharedModelContainer)
     }
