@@ -1,6 +1,6 @@
 # LetsEat — product specification (web library)
 
-> The product name is **LetsEat**: an iOS app inspired by Osta. This document is the spec for the earlier self-hosted web library that is still in the repository. It describes that website, and the iOS screens live in [`ios/`](./ios/). See [README.md](./README.md).
+> The product name is **LetsEat**. This document is the spec for the earlier self-hosted web library that is still in the repository. It describes that website, and the iOS screens live in [`ios/`](./ios/). See [README.md](./README.md).
 
 A simple, self-hosted recipe manager inspired by Recipe Keeper's clean, approachable
 experience — deliberately smaller in scope, built for one person, running on a home

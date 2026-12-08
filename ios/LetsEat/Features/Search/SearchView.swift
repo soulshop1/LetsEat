@@ -48,8 +48,8 @@ struct SearchView: View {
                 }
             }
             .letsEatListScreen()
-            .navigationTitle("Search")
-            .searchable(text: $query, prompt: "Ingredients, titles, notes")
+            .navigationTitle("Recipes")
+            .searchable(text: $query, prompt: "Search saved recipes...")
         }
     }
 }

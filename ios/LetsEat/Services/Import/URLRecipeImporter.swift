@@ -1,60 +1,60 @@
 import Foundation
 
 /// Fetches a page and extracts schema.org/Recipe JSON-LD when present.
-/// Social scrapes (Instagram / TikTok) are explicitly stubbed for MVP.
+/// YouTube, Instagram, TikTok, and other social links go through VideoRecipeImporter.
 enum URLRecipeImporter {
     enum ImportError: LocalizedError {
         case invalidURL
         case privateHost
         case fetchFailed(String)
-        case unsupportedSocial
 
         var errorDescription: String? {
             switch self {
-            case .invalidURL: return "That doesn’t look like a valid URL."
-            case .privateHost: return "Private-network URLs can’t be imported."
+            case .invalidURL: return "That doesn’t look like a valid link."
+            case .privateHost: return "Private-network links can’t be imported."
             case .fetchFailed(let message): return message
-            case .unsupportedSocial:
-                return "Instagram/TikTok auto-extract is stubbed in MVP. Paste the caption or recipe text instead."
             }
         }
     }
 
-    static func importDraft(from rawURL: String) async throws -> ImportDraft {
+    static func importDraft(
+        from rawURL: String,
+        progress: @escaping (String) -> Void = { _ in }
+    ) async throws -> ImportDraft {
         guard let url = URL(string: rawURL.trimmingCharacters(in: .whitespacesAndNewlines)),
               let scheme = url.scheme?.lowercased(),
               scheme == "http" || scheme == "https"
         else { throw ImportError.invalidURL }
 
-        if isPrivateHost(url.host ?? "") {
+        if ImportParsing.isPrivateHost(url.host ?? "") {
             throw ImportError.privateHost
         }
 
-        if isSocialHost(url.host ?? "") {
-            var draft = ImportDraft.fromURL(url)
-            draft.warning = ImportError.unsupportedSocial.errorDescription
-            draft.notes = "Paste caption / comments into ingredients & steps."
-            throw ImportError.unsupportedSocial
+        let platform = SocialPlatform.detect(url: url)
+        if platform != .other {
+            return await VideoRecipeImporter.importPlatform(url, platform: platform, progress: progress)
         }
+        return try await importWebPage(url, progress: progress)
+    }
 
-        let (data, response) = try await URLSession.shared.data(from: url)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw ImportError.fetchFailed("The site didn’t return a usable page.")
-        }
-        if data.count > 3_000_000 {
-            throw ImportError.fetchFailed("Page is too large to import.")
-        }
-
+    private static func importWebPage(_ url: URL, progress: @escaping (String) -> Void) async throws -> ImportDraft {
+        ImportProgress.report("Opening the link…", progress)
+        let (data, _) = try await HTTPFetch.data(from: url, maxBytes: 3_000_000)
         let html = String(decoding: data, as: UTF8.self)
         if let extracted = extractJSONLDRecipe(from: html) {
-            return extracted.withSource(url: url)
+            var draft = extracted.withSource(url: url)
+            draft = await VideoRecipeImporter.attachThumbnail(draft, html: html)
+            draft.needsExtraction = false
+            return draft
         }
 
         var draft = ImportDraft.fromURL(url)
-        if let title = matchMeta(html, property: "og:title") ?? matchTitleTag(html) {
-            draft.title = title
+        if let title = ImportParsing.metaContent(in: html, keys: ["og:title"]) ?? ImportParsing.plainTitle(in: html) {
+            draft.title = ImportParsing.cleanTitle(title)
         }
-        draft.warning = "No schema.org/Recipe markup found. Fill in the fields manually."
+        draft.warning = "No recipe markup was found on this page. Fill in the fields, or import a video file if the recipe is spoken."
+        draft = await VideoRecipeImporter.enrichWebPage(draft, html: html, progress: progress)
+        draft.needsExtraction = false
         return draft
     }
 
@@ -158,39 +158,6 @@ enum URLRecipeImporter {
         return total == 0 ? nil : total
     }
 
-    // MARK: - Helpers
-
-    private static func isSocialHost(_ host: String) -> Bool {
-        let h = host.lowercased()
-        return h.contains("instagram.com") || h.contains("tiktok.com") || h.contains("vm.tiktok.com")
-    }
-
-    private static func isPrivateHost(_ host: String) -> Bool {
-        let h = host.lowercased()
-        if h == "localhost" || h.hasSuffix(".local") || h.hasSuffix(".internal") { return true }
-        if h.hasPrefix("127.") || h.hasPrefix("10.") || h.hasPrefix("192.168.") || h.hasPrefix("169.254.") {
-            return true
-        }
-        return false
-    }
-
-    private static func matchMeta(_ html: String, property: String) -> String? {
-        let pattern = #"property=["']\#(property)["'][^>]*content=["']([^"']+)["']"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
-              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..<html.endIndex, in: html)),
-              let range = Range(match.range(at: 1), in: html)
-        else { return nil }
-        return String(html[range])
-    }
-
-    private static func matchTitleTag(_ html: String) -> String? {
-        let pattern = #"<title[^>]*>(.*?)</title>"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]),
-              let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..<html.endIndex, in: html)),
-              let range = Range(match.range(at: 1), in: html)
-        else { return nil }
-        return String(html[range]).trimmingCharacters(in: .whitespacesAndNewlines)
-    }
 }
 
 private extension ImportDraft {

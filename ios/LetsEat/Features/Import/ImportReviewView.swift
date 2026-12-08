@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct ImportReviewView: View {
     @Environment(\.modelContext) private var modelContext
@@ -18,6 +19,19 @@ struct ImportReviewView: View {
 
     var body: some View {
         Form {
+            if let data = draft.coverImageData, let uiImage = UIImage(data: data) {
+                Section {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(height: 180)
+                        .frame(maxWidth: .infinity)
+                        .clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .listRowBackground(Color.clear)
+                }
+            }
+
             if let warning = draft.warning {
                 Section {
                     Label(warning, systemImage: "exclamationmark.triangle")

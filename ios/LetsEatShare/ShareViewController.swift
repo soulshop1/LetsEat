@@ -1,17 +1,11 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// Share Extension entry — accepts URLs and text, writes an ImportDraft into the App Group inbox.
+/// Share Extension entry — accepts URLs, text, and video files, then writes an ImportDraft into the App Group inbox.
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Same sky as LetsEatTheme. The extension has no screen of its own; this only
-        // covers the brief moment before the share sheet closes.
-        view.backgroundColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.059, green: 0.090, blue: 0.157, alpha: 1)
-                : UIColor(red: 0.878, green: 0.937, blue: 0.992, alpha: 1)
-        }
+        view.backgroundColor = .white
         Task { await processShare() }
     }
 
@@ -22,19 +16,22 @@ final class ShareViewController: UIViewController {
 
         var urlString: String?
         var text: String?
+        var mediaName: String?
 
         for item in items {
             guard let attachments = item.attachments else { continue }
             for provider in attachments {
-                if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
+                if mediaName == nil, let name = await loadMovie(provider) {
+                    mediaName = name
+                } else if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
                     if let url = try? await loadURL(provider) {
                         urlString = url.absoluteString
                     }
                 } else if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
                     if let value = try? await loadText(provider) {
-                        if value.hasPrefix("http") {
-                            urlString = value
-                        } else {
+                        if value.hasPrefix("http://") || value.hasPrefix("https://") {
+                            urlString = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                        } else if text == nil {
                             text = value
                         }
                     }
@@ -42,20 +39,68 @@ final class ShareViewController: UIViewController {
             }
         }
 
-        var draft: ImportDraft
-        if let urlString, let url = URL(string: urlString) {
-            draft = ImportDraft.fromURL(url)
-            let host = url.host?.lowercased() ?? ""
-            if host.contains("instagram.com") || host.contains("tiktok.com") {
-                draft.warning = "Social auto-extract is stubbed. Paste the caption into ingredients/steps after opening LetsEat."
-            }
+        let draft: ImportDraft
+        if let mediaName {
+            draft = ImportDraft(
+                title: "Shared video",
+                sourceName: "Video file",
+                sourceURL: urlString ?? "",
+                needsExtraction: true,
+                localMediaFilename: mediaName
+            )
+        } else if let urlString, let url = URL(string: urlString) {
+            var fromURL = ImportDraft.fromURL(url)
+            fromURL.needsExtraction = true
+            draft = fromURL
         } else if let text {
             draft = ImportDraft.fromPlainText(text)
         } else {
-            draft = ImportDraft(title: "Shared item", warning: "Couldn’t read shared content. Try copying the link instead.")
+            draft = ImportDraft(title: "Shared item", warning: "Couldn’t read the shared item. Try copying the link instead.")
         }
 
         try? ShareInbox.writePendingDraft(draft)
+    }
+
+    private func loadMovie(_ provider: NSItemProvider) async -> String? {
+        let types = [
+            UTType.mpeg4Movie.identifier,
+            UTType.quickTimeMovie.identifier,
+            UTType.movie.identifier,
+            UTType.video.identifier
+        ]
+        for type in types where provider.hasItemConformingToTypeIdentifier(type) {
+            if let url = try? await loadFile(provider, type: type) {
+                return url.lastPathComponent
+            }
+        }
+        return nil
+    }
+
+    private func loadFile(_ provider: NSItemProvider, type: String) async throws -> URL {
+        try await withCheckedThrowingContinuation { continuation in
+            provider.loadFileRepresentation(forTypeIdentifier: type) { url, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                guard let url else {
+                    continuation.resume(throwing: CocoaError(.fileReadCorruptFile))
+                    return
+                }
+                let ext = url.pathExtension.isEmpty ? "mov" : url.pathExtension
+                let name = "\(UUID().uuidString).\(ext)"
+                do {
+                    let dest = try ShareInbox.makeInboxMediaURL(filename: name)
+                    if FileManager.default.fileExists(atPath: dest.path) {
+                        try FileManager.default.removeItem(at: dest)
+                    }
+                    try FileManager.default.copyItem(at: url, to: dest)
+                    continuation.resume(returning: dest)
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
     }
 
     private func loadURL(_ provider: NSItemProvider) async throws -> URL {

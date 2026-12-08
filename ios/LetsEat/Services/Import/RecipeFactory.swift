@@ -19,6 +19,9 @@ enum RecipeFactory {
         )
         recipe.ingredients = IngredientParser.lines(from: draft.ingredientsText)
         recipe.steps = IngredientParser.stepLines(from: draft.stepsText)
+        if let data = draft.coverImageData, !data.isEmpty {
+            recipe.photos = [RecipePhoto(position: 0, filename: "cover.jpg", imageData: data)]
+        }
 
         if let folderName = draft.folderName?.trimmingCharacters(in: .whitespacesAndNewlines),
            !folderName.isEmpty {

@@ -55,8 +55,50 @@ enum SampleData {
         ]
         muffins.folders = [baking]
 
+        let chili = Recipe(
+            title: "Weeknight Chili",
+            recipeDescription: "A pot of chili that comes together while the rice cooks.",
+            servings: 4,
+            prepMinutes: 15,
+            cookMinutes: 35,
+            sourceName: "Sample"
+        )
+        chili.ingredients = [
+            IngredientLine(position: 0, rawText: "1 lb ground beef", qty: 1, unit: "lb", item: "ground beef"),
+            IngredientLine(position: 1, rawText: "1 onion, chopped", qty: 1, unit: nil, item: "onion"),
+            IngredientLine(position: 2, rawText: "2 tbsp chili powder", qty: 2, unit: "tbsp", item: "chili powder"),
+            IngredientLine(position: 3, rawText: "1 can crushed tomatoes", qty: 1, unit: "can", item: "crushed tomatoes")
+        ]
+        chili.steps = [
+            Step(position: 0, body: "Brown the beef with the onion."),
+            Step(position: 1, body: "Stir in chili powder and tomatoes. Simmer 30 minutes.")
+        ]
+        chili.folders = [weeknight]
+
+        let bread = Recipe(
+            title: "Banana Bread",
+            recipeDescription: "A simple loaf for ripe bananas.",
+            servings: 8,
+            servingsUnit: "slices",
+            prepMinutes: 15,
+            cookMinutes: 55,
+            sourceName: "Sample"
+        )
+        bread.ingredients = [
+            IngredientLine(position: 0, rawText: "3 ripe bananas", qty: 3, unit: nil, item: "bananas"),
+            IngredientLine(position: 1, rawText: "1/3 cup butter", qty: 0.33, unit: "cup", item: "butter"),
+            IngredientLine(position: 2, rawText: "1 1/2 cups flour", qty: 1.5, unit: "cups", item: "flour")
+        ]
+        bread.steps = [
+            Step(position: 0, body: "Mash the bananas with the melted butter."),
+            Step(position: 1, body: "Fold in the flour and bake at 350°F for about 55 minutes.")
+        ]
+        bread.folders = [baking]
+
         context.insert(pasta)
         context.insert(muffins)
+        context.insert(chili)
+        context.insert(bread)
         try? context.save()
     }
 }

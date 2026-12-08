@@ -2,20 +2,19 @@
 
 ## What LetsEat is
 
-LetsEat is an iOS app (Swift and SwiftUI) inspired by Osta. It is a personal recipe box that lives on the phone.
+LetsEat is an iOS app (Swift and SwiftUI). It is a personal recipe box that lives on the phone. The screens are white, the text is black, and the name on screen is LetsEat in blue.
 
 The iOS app in this repository includes:
 
-- Tabs for Box, Search, Add, Grocery, and You
-- Recipes stored on the device, with folders
-- Recipe detail, an editor, and cook mode
-- Import from a link, pasted text, or a blank form, with a review step before saving
-- A Share extension that passes a link or text into the app
+- A home screen with search, folders, and a recipe photo grid
+- Folder and recipe pages, including Ingredients and Directions
+- A bottom bar with Home, You, and Add. There is no grocery list and no meal plan
+- Import from a link, pasted text, a saved video, or a blank form, with a review step before saving
+- A Share extension that passes a link, text, or video into the app
+- Sharing a recipe or folder with a Download LetsEat invitation
 - Export and import of a library zip
 
-Grocery, CloudKit sharing, and automatic Instagram or TikTok import are placeholders in this version.
-
-To open it in Xcode, follow [ios/README.md](./ios/README.md). A Mac with Xcode is required.
+How video transcription works, and what it cannot do, is written in [ios/README.md](./ios/README.md). A Mac with Xcode is required to build the app.
 
 ## The earlier web library
 
