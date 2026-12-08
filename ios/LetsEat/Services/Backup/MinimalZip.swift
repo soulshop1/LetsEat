@@ -131,7 +131,7 @@ enum MinimalZip {
                 try chunk.withUnsafeMutableBufferPointer { outBuf in
                     stream.next_out = outBuf.baseAddress
                     stream.avail_out = uInt(outBuf.count)
-                    status = inflate(&stream, Z_NO_FLUSH)
+                    status = zlib.inflate(&stream, Z_NO_FLUSH)
                     let produced = outBuf.count - Int(stream.avail_out)
                     output.append(contentsOf: outBuf.prefix(produced))
                 }
